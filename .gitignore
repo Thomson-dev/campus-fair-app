@@ -44,7 +44,5 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Backend — Node.js
-backend/node_modules/
-backend/.env
-backend/dist/
+# Backend lives in its own repo
+backend/
