@@ -1,7 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/colors.dart';
 import '../data/mock_data.dart';
+
+// ─── Coming soon feedback ──────────────────────────────────────────────────────
+
+void showComingSoon(String feature, {IconData icon = Icons.hourglass_top_rounded}) {
+  Get.snackbar(
+    '', '',
+    titleText: Text(feature, style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+    messageText: Text('This is coming in a future update.', style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textSecondary)),
+    icon: Icon(icon, color: AppColors.orange, size: 20),
+    backgroundColor: AppColors.surface,
+    snackPosition: SnackPosition.TOP,
+    margin: const EdgeInsets.all(16),
+    borderRadius: 12,
+  );
+}
 
 // ─── Buttons ─────────────────────────────────────────────────────────────────
 
@@ -12,9 +28,10 @@ class CFButton extends StatelessWidget {
   final bool small;
   final Color? color;
   final IconData? icon;
+  final Widget? iconWidget;
   final bool loading;
 
-  const CFButton({super.key, required this.label, this.onTap, this.outlined = false, this.small = false, this.color, this.icon, this.loading = false});
+  const CFButton({super.key, required this.label, this.onTap, this.outlined = false, this.small = false, this.color, this.icon, this.iconWidget, this.loading = false});
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +57,9 @@ class CFButton extends StatelessWidget {
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (icon != null) ...[Icon(icon, size: 18, color: disabled ? AppColors.textMuted : (outlined ? c : AppColors.white)), const SizedBox(width: 8)],
-                      Text(label, style: GoogleFonts.poppins(fontSize: small ? 12 : 14, fontWeight: FontWeight.w600, color: disabled ? AppColors.textMuted : (outlined ? c : AppColors.white))),
+                      if (iconWidget != null) ...[iconWidget!, const SizedBox(width: 8)]
+                      else if (icon != null) ...[Icon(icon, size: 18, color: disabled ? AppColors.textMuted : (outlined ? c : AppColors.white)), const SizedBox(width: 8)],
+                      Text(label, style: GoogleFonts.plusJakartaSans(fontSize: small ? 12 : 14, fontWeight: FontWeight.w600, color: disabled ? AppColors.textMuted : (outlined ? c : AppColors.white))),
                     ],
                   ),
           ),
@@ -74,7 +92,7 @@ class CFTextField extends StatelessWidget {
       keyboardType: keyboardType,
       maxLines: maxLines,
       validator: validator,
-      style: GoogleFonts.poppins(fontSize: 14, color: AppColors.textPrimary),
+      style: GoogleFonts.plusJakartaSans(fontSize: 14, color: AppColors.textPrimary),
       decoration: InputDecoration(
         hintText: hint,
         labelText: label,
@@ -134,7 +152,7 @@ class SectionHeader extends StatelessWidget {
         if (action != null)
           GestureDetector(
             onTap: onAction,
-            child: Text(action!, style: GoogleFonts.poppins(fontSize: 12, color: AppColors.orange, fontWeight: FontWeight.w500)),
+            child: Text(action!, style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.orange, fontWeight: FontWeight.w500)),
           ),
       ],
     );
@@ -143,27 +161,30 @@ class SectionHeader extends StatelessWidget {
 
 // ─── Status Badge ────────────────────────────────────────────────────────────
 
+Color statusColor(String status) => switch (status) {
+  'Pending'   => AppColors.amber,
+  'Confirmed' => AppColors.teal,
+  'Ready'     => AppColors.purple,
+  'Delivered' => AppColors.textSecondary,
+  'Rejected'  => AppColors.red,
+  'Cancelled' => AppColors.textMuted,
+  'Disputed'  => AppColors.amber,
+  'Expired'   => AppColors.textMuted,
+  _           => AppColors.textMuted,
+};
+
 class StatusBadge extends StatelessWidget {
   final String status;
 
   const StatusBadge(this.status, {super.key});
 
-  Color get _color => switch (status) {
-    'Pending' => AppColors.amber,
-    'Confirmed' => AppColors.teal,
-    'Ready' => AppColors.purple,
-    'Delivered' => AppColors.textSecondary,
-    'Rejected' => AppColors.red,
-    'Disputed' => AppColors.red,
-    _ => AppColors.textMuted,
-  };
-
   @override
   Widget build(BuildContext context) {
+    final color = statusColor(status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: _color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(4), border: Border.all(color: _color.withValues(alpha: 0.3))),
-      child: Text(status, style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w600, color: _color)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(4), border: Border.all(color: color.withValues(alpha: 0.3))),
+      child: Text(status, style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w600, color: color)),
     );
   }
 }
@@ -186,13 +207,13 @@ class DeliveryBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.border)),
+      decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(20)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(_icon, size: 12, color: AppColors.teal),
           const SizedBox(width: 5),
-          Text(method, style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+          Text(method, style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -203,24 +224,33 @@ class DeliveryBadge extends StatelessWidget {
 
 class VendorAvatar extends StatelessWidget {
   final String initials;
-  final List<Color> gradient;
+  final Color color;
   final double size;
   final double fontSize;
+  final String? imageUrl;
 
-  const VendorAvatar({super.key, required this.initials, required this.gradient, this.size = 48, this.fontSize = 16});
+  const VendorAvatar({super.key, required this.initials, required this.color, this.size = 48, this.fontSize = 16, this.imageUrl});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size, height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: gradient),
-      ),
-      alignment: Alignment.center,
-      child: Text(initials, style: GoogleFonts.poppins(fontSize: fontSize, fontWeight: FontWeight.w500, color: Colors.white)),
-    );
+    if (imageUrl != null && imageUrl!.isNotEmpty) {
+      return ClipOval(
+        child: Image.network(
+          imageUrl!,
+          width: size, height: size, fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => _initialsCircle(),
+        ),
+      );
+    }
+    return _initialsCircle();
   }
+
+  Widget _initialsCircle() => Container(
+    width: size, height: size,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+    alignment: Alignment.center,
+    child: Text(initials, style: GoogleFonts.plusJakartaSans(fontSize: fontSize, fontWeight: FontWeight.w500, color: Colors.white)),
+  );
 }
 
 // ─── Stars ───────────────────────────────────────────────────────────────────
@@ -238,9 +268,9 @@ class RatingRow extends StatelessWidget {
       children: [
         Icon(Icons.star_rounded, size: 14, color: AppColors.amber),
         const SizedBox(width: 3),
-        Text('$rating', style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+        Text('$rating', style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
         const SizedBox(width: 3),
-        Text('($count)', style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textMuted)),
+        Text('($count)', style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textMuted)),
       ],
     );
   }
@@ -265,7 +295,7 @@ class EmptyState extends StatelessWidget {
           children: [
             Container(
               width: 72, height: 72,
-              decoration: BoxDecoration(color: AppColors.surfaceAlt, shape: BoxShape.circle, border: Border.all(color: AppColors.border)),
+              decoration: BoxDecoration(color: AppColors.surfaceAlt, shape: BoxShape.circle),
               child: Icon(icon, size: 32, color: AppColors.textMuted),
             ),
             const SizedBox(height: 20),
@@ -278,6 +308,313 @@ class EmptyState extends StatelessWidget {
     );
   }
 }
+
+// ─── Skeleton ─────────────────────────────────────────────────────────────────
+
+class SkeletonBox extends StatefulWidget {
+  final double? width;
+  final double height;
+  final double borderRadius;
+
+  const SkeletonBox({super.key, this.width, required this.height, this.borderRadius = 8});
+
+  @override
+  State<SkeletonBox> createState() => _SkeletonBoxState();
+}
+
+class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<double> _anim;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
+    _anim = Tween<double>(begin: -1.5, end: 1.5).animate(_ctrl);
+  }
+
+  @override
+  void dispose() { _ctrl.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _anim,
+    builder: (_, _) => Container(
+      width: widget.width,
+      height: widget.height,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(widget.borderRadius),
+        gradient: LinearGradient(
+          begin: Alignment(_anim.value - 0.5, 0),
+          end: Alignment(_anim.value + 0.5, 0),
+          colors: [AppColors.surfaceAlt, AppColors.surfaceHigh, AppColors.surfaceAlt],
+        ),
+      ),
+    ),
+  );
+}
+
+// ─── Vendor card skeleton (matches VendorListCard) ────────────────────────────
+
+class VendorCardSkeleton extends StatelessWidget {
+  final EdgeInsets margin;
+  const VendorCardSkeleton({super.key, this.margin = const EdgeInsets.only(bottom: 16)});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: margin,
+    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(18)),
+    clipBehavior: Clip.hardEdge,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SkeletonBox(height: 160, borderRadius: 0),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SkeletonBox(height: 14),
+              const SizedBox(height: 8),
+              SkeletonBox(width: MediaQuery.sizeOf(context).width * 0.45, height: 11),
+              const SizedBox(height: 6),
+              SkeletonBox(width: MediaQuery.sizeOf(context).width * 0.35, height: 11),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// ─── Saved vendor skeleton (matches _SavedVendorCard) ────────────────────────
+
+class SavedVendorSkeleton extends StatelessWidget {
+  const SavedVendorSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
+    child: Row(
+      children: [
+        const SkeletonBox(width: 52, height: 52, borderRadius: 26),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SkeletonBox(height: 13),
+              const SizedBox(height: 6),
+              SkeletonBox(width: MediaQuery.sizeOf(context).width * 0.3, height: 11),
+              const SizedBox(height: 6),
+              SkeletonBox(width: MediaQuery.sizeOf(context).width * 0.2, height: 11),
+            ],
+          ),
+        ),
+        const SizedBox(width: 14),
+        Column(
+          children: [
+            const SkeletonBox(width: 20, height: 20, borderRadius: 4),
+            const SizedBox(height: 12),
+            const SkeletonBox(width: 52, height: 30, borderRadius: 8),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+// ─── Student order card skeleton (matches _OrderCard) ─────────────────────────
+
+class OrderCardSkeleton extends StatelessWidget {
+  const OrderCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16)),
+    clipBehavior: Clip.hardEdge,
+    child: IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(width: 4, color: AppColors.surfaceHigh),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Expanded(child: const SkeletonBox(height: 13)),
+                    const SizedBox(width: 40),
+                    const SkeletonBox(width: 60, height: 22, borderRadius: 4),
+                  ]),
+                  const SizedBox(height: 6),
+                  SkeletonBox(width: MediaQuery.sizeOf(context).width * 0.35, height: 10),
+                  const SizedBox(height: 8),
+                  const SkeletonBox(height: 11),
+                  const SizedBox(height: 12),
+                  const Divider(height: 1),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    const SkeletonBox(width: 110, height: 26, borderRadius: 20),
+                    const Spacer(),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const SkeletonBox(width: 70, height: 16),
+                        const SizedBox(height: 4),
+                        const SkeletonBox(width: 50, height: 11),
+                      ],
+                    ),
+                  ]),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+// ─── Vendor order card skeleton (matches _VendorOrderCard) ───────────────────
+
+class VendorOrderCardSkeleton extends StatelessWidget {
+  const VendorOrderCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(children: [
+          const SkeletonBox(width: 70, height: 12),
+          const Spacer(),
+          const SkeletonBox(width: 60, height: 22, borderRadius: 4),
+        ]),
+        const SizedBox(height: 8),
+        const SkeletonBox(height: 14),
+        const SizedBox(height: 6),
+        SkeletonBox(width: MediaQuery.sizeOf(context).width * 0.55, height: 12),
+        const SizedBox(height: 10),
+        Row(children: [
+          const SkeletonBox(width: 120, height: 26, borderRadius: 20),
+          const Spacer(),
+          const SkeletonBox(width: 70, height: 15),
+        ]),
+        const SizedBox(height: 8),
+        SkeletonBox(width: MediaQuery.sizeOf(context).width * 0.4, height: 11),
+      ],
+    ),
+  );
+}
+
+// ─── Product row skeleton (matches _ProductRow in CatalogTab) ────────────────
+
+class ProductRowSkeleton extends StatelessWidget {
+  const ProductRowSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Row(
+      children: [
+        const SkeletonBox(width: 44, height: 44, borderRadius: 10),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SkeletonBox(height: 13),
+              const SizedBox(height: 5),
+              SkeletonBox(width: MediaQuery.sizeOf(context).width * 0.35, height: 11),
+            ],
+          ),
+        ),
+        const SizedBox(width: 10),
+        const SkeletonBox(width: 50, height: 14),
+        const SizedBox(width: 8),
+        const SkeletonBox(width: 30, height: 30, borderRadius: 15),
+      ],
+    ),
+  );
+}
+
+// ─── Vendor product item skeleton (matches _ProductListItem) ─────────────────
+
+class VendorProductSkeleton extends StatelessWidget {
+  const VendorProductSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SkeletonBox(height: 14),
+              const SizedBox(height: 8),
+              SkeletonBox(width: MediaQuery.sizeOf(context).width * 0.55, height: 11),
+              const SizedBox(height: 4),
+              SkeletonBox(width: MediaQuery.sizeOf(context).width * 0.4, height: 11),
+              const SizedBox(height: 10),
+              const SkeletonBox(width: 60, height: 14),
+            ],
+          ),
+        ),
+        const SizedBox(width: 16),
+        Column(
+          children: const [
+            SkeletonBox(width: 88, height: 80, borderRadius: 12),
+            SizedBox(height: 8),
+            SkeletonBox(width: 70, height: 30, borderRadius: 20),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+// ─── Dashboard skeleton — stat cards row only ────────────────────────────────
+
+class DashboardSkeleton extends StatelessWidget {
+  const DashboardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+    Expanded(child: _StatCardSkeleton()),
+    const SizedBox(width: 10),
+    Expanded(child: _StatCardSkeleton()),
+    const SizedBox(width: 10),
+    Expanded(child: _StatCardSkeleton()),
+  ]);
+}
+
+class _StatCardSkeleton extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14)),
+    child: const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SkeletonBox(width: 16, height: 16, borderRadius: 4),
+        SizedBox(height: 10),
+        SkeletonBox(height: 18),
+        SizedBox(height: 6),
+        SkeletonBox(height: 10),
+      ],
+    ),
+  );
+}
+
 
 // ─── Vendor List Card ─────────────────────────────────────────────────────────
 
@@ -304,7 +641,7 @@ class _VendorListCardState extends State<VendorListCard> {
 
   @override
   Widget build(BuildContext context) {
-    final grad = AppColors.vendorGradients[v.gradientIndex];
+    final grad = AppColors.vendorColors[v.gradientIndex];
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
@@ -344,7 +681,7 @@ class _VendorListCardState extends State<VendorListCard> {
                       Expanded(
                         child: Text(
                           v.name,
-                          style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                          style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -365,8 +702,8 @@ class _VendorListCardState extends State<VendorListCard> {
                       Icon(Icons.directions_bike_rounded, size: 12, color: AppColors.textMuted),
                       const SizedBox(width: 4),
                       Text(
-                        v.deliveryMethods.first,
-                        style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textMuted),
+                        v.deliveryMethods.isNotEmpty ? v.deliveryMethods.first : 'Trade Fair Pickup',
+                        style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textMuted),
                       ),
                       const SizedBox(width: 10),
                       Container(
@@ -377,7 +714,7 @@ class _VendorListCardState extends State<VendorListCard> {
                         ),
                         child: Text(
                           'Open',
-                          style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.teal),
+                          style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.teal),
                         ),
                       ),
                     ],
@@ -389,18 +726,18 @@ class _VendorListCardState extends State<VendorListCard> {
                       const SizedBox(width: 3),
                       Text(
                         '${v.rating}',
-                        style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                       ),
                       Text(
                         ' (${v.ratingCount})',
-                        style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textMuted),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textMuted),
                       ),
                       const SizedBox(width: 10),
                       Icon(Icons.bookmark_rounded, size: 12, color: AppColors.textMuted),
                       const SizedBox(width: 3),
                       Text(
                         '${v.savedCount} saved',
-                        style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textMuted),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textMuted),
                       ),
                     ],
                   ),
@@ -419,7 +756,7 @@ class _VendorListCardState extends State<VendorListCard> {
 class _GradientHero extends StatelessWidget {
   final String initials;
   final String category;
-  final List<Color> grad;
+  final Color grad;
 
   const _GradientHero({required this.initials, required this.category, required this.grad});
 
@@ -429,24 +766,22 @@ class _GradientHero extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
-          ),
+          decoration: BoxDecoration(color: grad),
         ),
         Positioned(
           right: -20, bottom: -16,
           child: Text(
             initials,
-            style: GoogleFonts.poppins(fontSize: 140, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.12), height: 1),
+            style: GoogleFonts.plusJakartaSans(fontSize: 140, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.12), height: 1),
           ),
         ),
         Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(initials, style: GoogleFonts.poppins(fontSize: 52, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.9), height: 1)),
+              Text(initials, style: GoogleFonts.plusJakartaSans(fontSize: 52, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.9), height: 1)),
               const SizedBox(height: 6),
-              Text(category, style: GoogleFonts.poppins(fontSize: 11, color: Colors.white.withValues(alpha: 0.65))),
+              Text(category, style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.white.withValues(alpha: 0.65))),
             ],
           ),
         ),

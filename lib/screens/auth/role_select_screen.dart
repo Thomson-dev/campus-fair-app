@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/colors.dart';
 import '../../widgets/cf_widgets.dart';
 import 'login_screen.dart';
+import 'organizer_coming_soon_screen.dart';
 
 class RoleSelectScreen extends StatefulWidget {
   const RoleSelectScreen({super.key});
@@ -26,7 +27,7 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
     _Role(
       key: 'vendor',
       label: "I'm a Vendor",
-      description: "List your products, get a QR code, and receive orders with automatic payouts.",
+      description: "List your products, get a vendor code, and receive orders with automatic payouts.",
       icon: Icons.storefront_rounded,
       color: AppColors.orange,
     ),
@@ -41,6 +42,10 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
 
   void _continue() {
     if (_selected == null) return;
+    if (_selected == 'organizer') {
+      Get.to(() => const OrganizerComingSoonScreen());
+      return;
+    }
     Get.to(() => LoginScreen(role: _selected!));
   }
 
@@ -63,13 +68,13 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
 
                     Text(
                       'Select Your Role',
-                      style: GoogleFonts.poppins(fontSize: 26, fontWeight: FontWeight.w600, color: AppColors.textPrimary, letterSpacing: -0.4),
+                      style: GoogleFonts.plusJakartaSans(fontSize: 26, fontWeight: FontWeight.w600, color: AppColors.textPrimary, letterSpacing: -0.4),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       "Choose how you'd like to use Campus Fair.",
-                      style: GoogleFonts.poppins(fontSize: 14, color: AppColors.textSecondary, height: 1.5),
+                      style: GoogleFonts.plusJakartaSans(fontSize: 14, color: AppColors.textSecondary, height: 1.5),
                       textAlign: TextAlign.center,
                     ),
 
@@ -109,12 +114,12 @@ class _RoleSelectScreenState extends State<RoleSelectScreen> {
                   RichText(
                     textAlign: TextAlign.center,
                     text: TextSpan(
-                      style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted),
+                      style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textMuted),
                       children: [
                         const TextSpan(text: 'You can switch roles anytime in '),
                         TextSpan(
                           text: 'settings',
-                          style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted, fontWeight: FontWeight.w500),
+                          style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textMuted, fontWeight: FontWeight.w500),
                         ),
                         const TextSpan(text: '.'),
                       ],
@@ -178,7 +183,7 @@ class _RoleCard extends StatelessWidget {
                 children: [
                   Text(
                     role.label,
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: selected ? role.color : AppColors.textPrimary,
@@ -187,7 +192,7 @@ class _RoleCard extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     role.description,
-                    style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textSecondary, height: 1.55),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textSecondary, height: 1.55),
                   ),
                 ],
               ),

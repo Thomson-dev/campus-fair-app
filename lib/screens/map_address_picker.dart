@@ -43,7 +43,7 @@ class _MapAddressPickerState extends State<MapAddressPicker> {
       if (placemarks.isNotEmpty && mounted) {
         final p = placemarks.first;
         final parts = [p.street, p.subLocality, p.locality]
-            .where((s) => s != null && s!.isNotEmpty)
+            .where((s) => s != null && s.isNotEmpty)
             .map((s) => s!)
             .toList();
         setState(() => _address = parts.isNotEmpty ? parts.join(', ') : 'Selected location');
@@ -135,11 +135,10 @@ class _MapAddressPickerState extends State<MapAddressPicker> {
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 2))],
                   ),
                   child: IconButton(
                     padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
                     color: AppColors.textPrimary,
                     onPressed: Get.back,
                   ),
@@ -152,14 +151,13 @@ class _MapAddressPickerState extends State<MapAddressPicker> {
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(12),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 8, offset: const Offset(0, 2))],
                     ),
                     child: _geocoding
                         ? Row(
                             children: [
                               SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.teal)),
                               const SizedBox(width: 10),
-                              Text('Finding address…', style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted)),
+                              Text('Finding address…', style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textMuted)),
                             ],
                           )
                         : Row(
@@ -169,7 +167,7 @@ class _MapAddressPickerState extends State<MapAddressPicker> {
                               Expanded(
                                 child: Text(
                                   _address,
-                                  style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textPrimary, height: 1.4),
+                                  style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textPrimary, height: 1.4),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -193,7 +191,6 @@ class _MapAddressPickerState extends State<MapAddressPicker> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 8, offset: const Offset(0, 2))],
                 ),
                 child: _locating
                     ? const Padding(
@@ -228,7 +225,7 @@ class _MapAddressPickerState extends State<MapAddressPicker> {
                         const Icon(Icons.check_rounded, size: 18, color: Colors.white),
                         const SizedBox(width: 8),
                         Text('Use this location',
-                            style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                            style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
                       ],
                     ),
                   ),

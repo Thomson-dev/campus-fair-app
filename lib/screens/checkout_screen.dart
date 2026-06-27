@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../controllers/cart_controller.dart';
+import '../controllers/student_data_controller.dart';
 import '../core/colors.dart';
 import '../data/mock_data.dart';
 import '../widgets/cf_widgets.dart';
@@ -55,41 +56,69 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
   }
 
-  void _pay() async {
+  String _deliveryKey(String display) => switch (display) {
+    'Campus Delivery' => 'campus_delivery',
+    'Courier'         => 'courier',
+    _                 => 'trade_fair_pickup',
+  };
+
+  void _placeOrder() async {
     setState(() => _loading = true);
-    await Future.delayed(const Duration(milliseconds: 1800));
-    _cart.clear();
-    setState(() => _loading = false);
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64, height: 64,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.teal),
-              child: const Icon(Icons.check_rounded, color: Colors.white, size: 32),
-            ),
-            const SizedBox(height: 20),
-            Text('Order Placed!', style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-            const SizedBox(height: 8),
-            Text(
-              'Your order from ${widget.vendor.name} is confirmed. You\'ll be notified when the vendor accepts.',
-              style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textSecondary, height: 1.6),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: CFButton(label: 'Track Order', onTap: () => Get.offAll(() => const StudentShell()), color: AppColors.teal),
-            ),
-          ],
+    try {
+      final items = _cart.items
+          .map((i) => {'productId': i.product.id, 'quantity': i.quantity})
+          .toList();
+      await Get.find<StudentDataController>().placeOrder(
+        vendorId:        widget.vendor.id,
+        items:           items,
+        deliveryMethod:  _deliveryKey(_delivery),
+        deliveryFee:     _deliveryFee,
+        deliveryAddress: _selectedAddress.isNotEmpty ? _selectedAddress : null,
+        studentNote:     _noteCtrl.text.trim().isNotEmpty ? _noteCtrl.text.trim() : null,
+      );
+      _cart.clear();
+      setState(() => _loading = false);
+      Get.dialog(
+        AlertDialog(
+          backgroundColor: AppColors.surface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64, height: 64,
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.teal),
+                child: const Icon(Icons.check_rounded, color: Colors.white, size: 32),
+              ),
+              const SizedBox(height: 20),
+              Text('Order Placed!', style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              const SizedBox(height: 8),
+              Text(
+                'Your order from ${widget.vendor.name} is sent. You\'ll be notified when the vendor accepts — pay them directly when you receive it.',
+                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textSecondary, height: 1.6),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: CFButton(label: 'Track Order', onTap: () => Get.offAll(() => const StudentShell()), color: AppColors.teal),
+              ),
+            ],
+          ),
         ),
-      ),
-      barrierDismissible: false,
-    );
+        barrierDismissible: false,
+      );
+    } catch (e) {
+      setState(() => _loading = false);
+      Get.snackbar('Order failed', e.toString(),
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: AppColors.surface,
+        colorText: AppColors.textPrimary,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 12,
+        icon: const Icon(Icons.error_outline_rounded, color: AppColors.red),
+      );
+    }
   }
 
   @override
@@ -101,6 +130,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded), onPressed: _handleBack),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(52),
+          
           child: _StepperBar(step: _step),
         ),
       ),
@@ -132,13 +162,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _buildOrderSummary() {
     final vendor = widget.vendor;
-    final grad = AppColors.vendorGradients[vendor.gradientIndex];
+    final grad = AppColors.vendorColors[vendor.gradientIndex];
 
     return ListView(
       key: const ValueKey(0),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       children: [
-        Text('Order Summary', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+        Text('Order Summary', style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
         const SizedBox(height: 14),
 
         // ── Vendor card ──────────────────────────────────────────────
@@ -147,26 +177,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
               Container(
                 width: 44, height: 44,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: grad, begin: Alignment.topLeft, end: Alignment.bottomRight),
+                  color: grad,
                   shape: BoxShape.circle,
                 ),
-                child: Center(child: Text(vendor.initials, style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white))),
+                child: Center(child: Text(vendor.initials, style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white))),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(vendor.name, style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                    Text(vendor.name, style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                     Obx(() => Text('${_cart.items.length} item${_cart.items.length == 1 ? '' : 's'}',
-                        style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted))),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textMuted))),
                   ],
                 ),
               ),
@@ -182,7 +211,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
             ),
             child: Column(
               children: List.generate(items.length, (i) {
@@ -203,7 +231,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   padding: const EdgeInsets.only(top: 4),
                                   child: Container(
                                     width: 6, height: 6,
-                                    decoration: BoxDecoration(color: grad[0], shape: BoxShape.circle),
+                                    decoration: BoxDecoration(color: grad, shape: BoxShape.circle),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -212,10 +240,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(item.product.name,
-                                          style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+                                          style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
                                       const SizedBox(height: 2),
                                       Text(_fmt(item.product.price),
-                                          style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted)),
+                                          style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textMuted)),
                                     ],
                                   ),
                                 ),
@@ -226,7 +254,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           // Qty stepper
                           _ItemStepper(
                             qty: item.quantity,
-                            color: grad[0],
+                            color: grad,
                             onRemove: () => _cart.decrement(item.product.id),
                             onAdd: () => _cart.add(item.product, vendor.id),
                           ),
@@ -249,7 +277,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
           ),
           child: AnimatedSize(
             duration: const Duration(milliseconds: 220),
@@ -264,10 +291,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Note for the vendor',
-                              style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                              style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                           const SizedBox(height: 2),
                           Text('Leave any important instructions here (optional)',
-                              style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textMuted, height: 1.4)),
+                              style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textMuted, height: 1.4)),
                         ],
                       ),
                     ),
@@ -278,9 +305,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: AppColors.border),
                           ),
-                          child: Text('Add', style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
+                          child: Text('Add', style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
                         ),
                       ),
                   ],
@@ -291,10 +317,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     controller: _noteCtrl,
                     autofocus: true,
                     maxLines: 3,
-                    style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textPrimary),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'e.g. No onions please, extra spicy...',
-                      hintStyle: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted),
+                      hintStyle: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textMuted),
                       filled: true,
                       fillColor: AppColors.surfaceAlt,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
@@ -319,7 +345,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       key: const ValueKey(1),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       children: [
-        Text('Delivery Method', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+        Text('Delivery Method', style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
         const SizedBox(height: 12),
 
         // ── Delivery options ─────────────────────────────────────────
@@ -349,15 +375,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(method, style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: selected ? AppColors.teal : AppColors.textPrimary)),
+                        Text(method, style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: selected ? AppColors.teal : AppColors.textPrimary)),
                         if (method == 'Trade Fair Pickup')
                           Text('Collect at UNILAG Spring Fair · Jun 15',
-                              style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textMuted)),
+                              style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textMuted)),
                       ],
                     ),
                   ),
                   Text(fee == 0 ? 'Free' : _fmt(fee),
-                      style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w500, color: selected ? AppColors.teal : AppColors.textMuted)),
+                      style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w500, color: selected ? AppColors.teal : AppColors.textMuted)),
                 ],
               ),
             ),
@@ -379,14 +405,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         const SizedBox(height: 20),
 
         // ── Order total ──────────────────────────────────────────────
-        Text('Order Total', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+        Text('Order Total', style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             children: [
@@ -400,7 +425,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
         const SizedBox(height: 12),
 
-        // ── Paystack badge ───────────────────────────────────────────
+        // ── Pay on delivery notice ────────────────────────────────────
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -409,10 +434,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             border: Border.all(color: AppColors.teal.withValues(alpha: 0.2)),
           ),
           child: Row(children: [
-            const Icon(Icons.shield_outlined, size: 14, color: AppColors.teal),
+            const Icon(Icons.payments_outlined, size: 14, color: AppColors.teal),
             const SizedBox(width: 8),
-            Expanded(child: Text('Secured by Paystack. 8% platform commission auto-deducted.',
-                style: GoogleFonts.poppins(fontSize: 11, color: AppColors.teal, height: 1.5))),
+            Expanded(child: Text('Pay the vendor in cash or by transfer when you receive your order. Campus Fair doesn\'t process payments.',
+                style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.teal, height: 1.5))),
           ]),
         ),
         const SizedBox(height: 16),
@@ -420,7 +445,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         // ── Terms ────────────────────────────────────────────────────
         Text.rich(
           TextSpan(
-            style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textMuted, height: 1.6),
+            style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textMuted, height: 1.6),
             children: const [
               TextSpan(text: 'By proceeding, you agree to our '),
               TextSpan(text: 'Terms of Use', style: TextStyle(color: AppColors.teal, decoration: TextDecoration.underline)),
@@ -453,10 +478,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           );
         }
         return CFButton(
-          label: 'Make Payment',
-          onTap: _pay,
+          label: 'Place Order',
+          onTap: _placeOrder,
           loading: _loading,
-          icon: Icons.lock_rounded,
+          icon: Icons.check_circle_outline_rounded,
           color: AppColors.teal,
         );
       }),
@@ -477,11 +502,11 @@ class _StepperBar extends StatelessWidget {
       children: [
         Divider(height: 1, color: AppColors.border),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
           child: Row(
             children: [
               Expanded(child: _StepLabel('Your Order', active: true)),
-              Expanded(child: _StepLabel('Delivery & Payment', active: step >= 1)),
+              Expanded(child: _StepLabel('Delivery & Review', active: step >= 1)),
             ],
           ),
         ),
@@ -524,7 +549,7 @@ class _StepLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     label,
-    style: GoogleFonts.poppins(
+    style: GoogleFonts.plusJakartaSans(
       fontSize: 12,
       fontWeight: active ? FontWeight.w600 : FontWeight.w400,
       color: active ? AppColors.textPrimary : AppColors.textMuted,
@@ -558,7 +583,7 @@ class _ItemStepper extends StatelessWidget {
         SizedBox(
           width: 32,
           child: Center(
-            child: Text('$qty', style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: color)),
+            child: Text('$qty', style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600, color: color)),
           ),
         ),
         GestureDetector(
@@ -604,7 +629,7 @@ class _LocationPickerRow extends StatelessWidget {
             Expanded(
               child: Text(
                 hasAddress ? address : 'Tap to set delivery location',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   color: hasAddress ? AppColors.textPrimary : AppColors.textMuted,
                   height: 1.4,
@@ -640,13 +665,13 @@ class _TotalRow extends StatelessWidget {
       children: [
         Text(label,
             style: large
-                ? GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)
-                : GoogleFonts.poppins(fontSize: 13, color: AppColors.textSecondary)),
+                ? GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)
+                : GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textSecondary)),
         const Spacer(),
         Text(value,
             style: large
-                ? GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)
-                : GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                ? GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)
+                : GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
       ],
     );
   }

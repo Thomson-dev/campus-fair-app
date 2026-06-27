@@ -5,25 +5,6 @@ import '../../core/colors.dart';
 import '../../widgets/cf_widgets.dart';
 import 'login_screen.dart';
 
-// ─── Role badge ───────────────────────────────────────────────────────────────
-
-class RoleBadge extends StatelessWidget {
-  final String label;
-  final Color color;
-  const RoleBadge(this.label, this.color, {super.key});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(6),
-      border: Border.all(color: color.withValues(alpha: 0.3)),
-    ),
-    child: Text(label, style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
-  );
-}
-
 // ─── Password eye toggle ─────────────────────────────────────────────────────
 
 class EyeToggle extends StatelessWidget {
@@ -69,12 +50,12 @@ class TermsRow extends StatelessWidget {
         Expanded(
           child: Text.rich(
             TextSpan(
-              style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textSecondary, height: 1.55),
+              style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textSecondary, height: 1.55),
               children: [
                 const TextSpan(text: 'I agree to the '),
-                TextSpan(text: 'Terms of Use', style: GoogleFonts.poppins(fontSize: 12, color: AppColors.orange, fontWeight: FontWeight.w500, decoration: TextDecoration.underline)),
+                TextSpan(text: 'Terms of Use', style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.orange, fontWeight: FontWeight.w500, decoration: TextDecoration.underline)),
                 const TextSpan(text: ' and '),
-                TextSpan(text: 'Privacy Policy', style: GoogleFonts.poppins(fontSize: 12, color: AppColors.orange, fontWeight: FontWeight.w500, decoration: TextDecoration.underline)),
+                TextSpan(text: 'Privacy Policy', style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.orange, fontWeight: FontWeight.w500, decoration: TextDecoration.underline)),
               ],
             ),
           ),
@@ -126,10 +107,10 @@ class RegisterBottomBar extends StatelessWidget {
             onTap: () => Get.off(() => LoginScreen(role: role)),
             child: Text.rich(
               TextSpan(
-                style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textMuted),
+                style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textMuted),
                 children: [
                   const TextSpan(text: 'Already have an account? '),
-                  TextSpan(text: 'Log in', style: GoogleFonts.poppins(fontSize: 13, color: _color, fontWeight: FontWeight.w600)),
+                  TextSpan(text: 'Log in', style: GoogleFonts.plusJakartaSans(fontSize: 13, color: _color, fontWeight: FontWeight.w600)),
                 ],
               ),
               textAlign: TextAlign.center,

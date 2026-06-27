@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../controllers/cart_controller.dart';
+import '../controllers/student_data_controller.dart';
 import '../core/colors.dart';
 import '../data/mock_data.dart';
+import '../widgets/cf_widgets.dart';
 import 'checkout_screen.dart';
+import 'student/announcement_detail_screen.dart';
 
 class VendorProfileScreen extends StatefulWidget {
   final Vendor vendor;
@@ -19,7 +22,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
   bool _saved = false;
 
   Vendor get v => widget.vendor;
-  List<Color> get grad => AppColors.vendorGradients[v.gradientIndex];
+  Color get grad => AppColors.vendorColors[v.gradientIndex];
 
   void _addToCart(Product p) => _cart.add(p, v.id);
   void _removeFromCart(Product p) => _cart.decrement(p.id);
@@ -52,7 +55,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
               elevation: 0,
               icon: const Icon(Icons.shopping_bag_rounded, color: Colors.white, size: 20),
               label: Text('View Cart · ${_cart.count}',
-                  style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                  style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
             )
           : const SizedBox.shrink()),
       body: NestedScrollView(
@@ -85,7 +88,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                       duration: const Duration(milliseconds: 200),
                       child: Text(
                         v.name,
-                        style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -102,7 +105,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
               ),
               _AppBarBtn(
                 icon: Icons.search_rounded,
-                onTap: () {},
+                onTap: () => showComingSoon('Product search'),
                 dark: !innerBoxIsScrolled,
               ),
               // Group checkout pill — inspired by Chowdeck-style shared cart
@@ -110,8 +113,8 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                 onTap: () => Get.snackbar(
                   '',
                   '',
-                  titleText: Text('Group Checkout', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                  messageText: Text('Invite friends to add items to a shared cart — coming soon!', style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textSecondary)),
+                  titleText: Text('Group Checkout', style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                  messageText: Text('Invite friends to add items to a shared cart — coming soon!', style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textSecondary)),
                   icon: const Icon(Icons.group_rounded, color: AppColors.teal, size: 20),
                   backgroundColor: AppColors.surface,
                   snackPosition: SnackPosition.BOTTOM,
@@ -135,7 +138,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
                   ),
                   child: Text(
                     'Group checkout',
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                       color: !innerBoxIsScrolled ? Colors.white : AppColors.teal,
@@ -154,6 +157,8 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
           SliverToBoxAdapter(
             child: _VendorInfoSection(vendor: v, grad: grad, saved: _saved, onSave: () => setState(() => _saved = !_saved)),
           ),
+
+       
         ],
 
         // ── Scrollable body: pinned category chips + product list ───
@@ -199,7 +204,7 @@ class _AppBarBtn extends StatelessWidget {
 
 class _HeroBg extends StatelessWidget {
   final Vendor vendor;
-  final List<Color> grad;
+  final Color grad;
 
   const _HeroBg({required this.vendor, required this.grad});
 
@@ -214,20 +219,13 @@ class _HeroBg extends StatelessWidget {
                 fit: BoxFit.cover,
                 loadingBuilder: (_, child, progress) => progress == null
                     ? child
-                    : Container(decoration: BoxDecoration(gradient: LinearGradient(colors: grad, begin: Alignment.topLeft, end: Alignment.bottomRight))),
-                errorBuilder: (_, _, _) => Container(decoration: BoxDecoration(gradient: LinearGradient(colors: grad, begin: Alignment.topLeft, end: Alignment.bottomRight))),
+                    : Container(color: grad),
+                errorBuilder: (_, _, _) => Container(color: grad),
               )
-            : Container(decoration: BoxDecoration(gradient: LinearGradient(colors: grad, begin: Alignment.topLeft, end: Alignment.bottomRight))),
+            : Container(color: grad),
         Positioned.fill(
           child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black.withValues(alpha: 0.5)],
-                stops: const [0.4, 1.0],
-              ),
-            ),
+            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35)),
           ),
         ),
       ],
@@ -239,7 +237,7 @@ class _HeroBg extends StatelessWidget {
 
 class _VendorInfoSection extends StatelessWidget {
   final Vendor vendor;
-  final List<Color> grad;
+  final Color grad;
   final bool saved;
   final VoidCallback onSave;
 
@@ -252,21 +250,7 @@ class _VendorInfoSection extends StatelessWidget {
       child: Column(
         children: [
           // Overlapping circular avatar
-          Transform.translate(
-            offset: const Offset(0, -36),
-            child: Container(
-              width: 72, height: 72,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.surface, width: 4),
-              ),
-              clipBehavior: Clip.hardEdge,
-              child: vendor.imageUrl != null
-                  ? Image.network(vendor.imageUrl!, fit: BoxFit.cover)
-                  : Center(child: Text(vendor.initials, style: GoogleFonts.poppins(fontSize: 22, fontWeight: FontWeight.w600, color: Colors.white))),
-            ),
-          ),
+       
 
           Transform.translate(
             offset: const Offset(0, -28),
@@ -276,7 +260,7 @@ class _VendorInfoSection extends StatelessWidget {
                 children: [
                   Text(
                     vendor.name,
-                    style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 4),
@@ -285,7 +269,7 @@ class _VendorInfoSection extends StatelessWidget {
                     children: [
                       Container(width: 7, height: 7, decoration: const BoxDecoration(color: AppColors.teal, shape: BoxShape.circle)),
                       const SizedBox(width: 5),
-                      Text('Open · Campus Trade Fair', style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted)),
+                      Text('Open · Campus Trade Fair', style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textMuted)),
                       const SizedBox(width: 3),
                       Icon(Icons.chevron_right_rounded, size: 14, color: AppColors.textMuted),
                     ],
@@ -350,7 +334,7 @@ class _StatCell extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: GoogleFonts.poppins(fontSize: 10, color: AppColors.textMuted)),
+            Text(label, style: GoogleFonts.plusJakartaSans(fontSize: 10, color: AppColors.textMuted)),
             const SizedBox(height: 6),
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -359,10 +343,10 @@ class _StatCell extends StatelessWidget {
                 children: [
                   Icon(icon, size: 14, color: iconColor ?? AppColors.textSecondary),
                   const SizedBox(width: 4),
-                  Text(value, style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                  Text(value, style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                   if (subValue != null) ...[
                     const SizedBox(width: 2),
-                    Text(subValue!, style: GoogleFonts.poppins(fontSize: 10, color: AppColors.textMuted)),
+                    Text(subValue!, style: GoogleFonts.plusJakartaSans(fontSize: 10, color: AppColors.textMuted)),
                   ],
                 ],
               ),
@@ -372,6 +356,102 @@ class _StatCell extends StatelessWidget {
       ),
     );
   }
+}
+
+// ─── Announcements section ──────────────────────────────────────────────────
+
+class _AnnouncementsSection extends StatefulWidget {
+  final Vendor vendor;
+  const _AnnouncementsSection({required this.vendor});
+
+  @override
+  State<_AnnouncementsSection> createState() => _AnnouncementsSectionState();
+}
+
+class _AnnouncementsSectionState extends State<_AnnouncementsSection> {
+  List<Announcement> _items = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final items = await Get.find<StudentDataController>().fetchVendorAnnouncements(widget.vendor.id);
+      if (mounted) setState(() { _items = items; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading || _items.isEmpty) return const SizedBox.shrink();
+    return Container(
+      color: AppColors.surface,
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+            child: Text('UPDATES', style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.textMuted, letterSpacing: 0.8)),
+          ),
+          SizedBox(
+            height: 132,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: _items.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
+              itemBuilder: (_, i) => _AnnouncementMiniCard(
+                item: _items[i],
+                onTap: () => Get.to(() => AnnouncementDetailScreen(
+                  announcement: _items[i],
+                  vendorId: widget.vendor.id,
+                  vendorName: widget.vendor.name,
+                  vendorPhotoUrl: widget.vendor.imageUrl,
+                )),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AnnouncementMiniCard extends StatelessWidget {
+  final Announcement item;
+  final VoidCallback onTap;
+  const _AnnouncementMiniCard({required this.item, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      width: 220,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.campaign_rounded, size: 13, color: AppColors.orange),
+            const SizedBox(width: 6),
+            Text(item.date, style: GoogleFonts.plusJakartaSans(fontSize: 10, color: AppColors.textMuted)),
+          ]),
+          const SizedBox(height: 8),
+          Expanded(
+            child: Text(item.text, style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textPrimary, height: 1.4), maxLines: 4, overflow: TextOverflow.ellipsis),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 // ─── Products body (pinned chips + scrollable list) ───────────────────────────
@@ -390,15 +470,39 @@ class _ProductsBody extends StatefulWidget {
 
 class _ProductsBodyState extends State<_ProductsBody> {
   int _catIndex = 0;
+  List<Product> _products = [];
+  bool _isLoading = true;
+  bool _hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() { _isLoading = true; _hasError = false; });
+    try {
+      final products = await Get.find<StudentDataController>()
+          .fetchVendorProducts(widget.vendor.id);
+      if (mounted) setState(() { _products = products; _isLoading = false; });
+    } catch (_) {
+      if (mounted) setState(() { _hasError = true; _isLoading = false; });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final cart = Get.find<CartController>();
-    final grad = AppColors.vendorGradients[widget.vendor.gradientIndex];
-    final cats = ['All', ...{for (final p in widget.vendor.products) p.name.split(' ').first}];
-    final products = _catIndex == 0
-        ? widget.vendor.products
-        : widget.vendor.products.where((p) => p.name.startsWith(cats[_catIndex])).toList();
+    final grad = AppColors.vendorColors[widget.vendor.gradientIndex];
+
+    // Category chips derived from real product names
+    final cats = ['All', ...{for (final p in _products) p.name.split(' ').first}];
+    // Reset chip index if it's out of range after a fresh load
+    final safeIdx = _catIndex < cats.length ? _catIndex : 0;
+    final products = safeIdx == 0
+        ? _products
+        : _products.where((p) => p.name.startsWith(cats[safeIdx])).toList();
 
     return Column(
       children: [
@@ -409,36 +513,46 @@ class _ProductsBodyState extends State<_ProductsBody> {
             children: [
               SizedBox(
                 height: 44,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(20, 8, 12, 0),
-                  itemCount: cats.length,
-                  itemBuilder: (_, i) {
-                    final active = _catIndex == i;
-                    return GestureDetector(
-                      onTap: () => setState(() => _catIndex = i),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: active ? AppColors.teal : Colors.transparent,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: active ? AppColors.teal : AppColors.border),
+                child: _isLoading
+                    ? ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.fromLTRB(20, 8, 12, 0),
+                        itemCount: 4,
+                        itemBuilder: (_, i) => Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: SkeletonBox(width: 60 + i * 12.0, height: 28, borderRadius: 20),
                         ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          cats[i],
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                            color: active ? Colors.white : AppColors.textSecondary,
-                          ),
-                        ),
+                      )
+                    : ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.fromLTRB(20, 8, 12, 0),
+                        itemCount: cats.length,
+                        itemBuilder: (_, i) {
+                          final active = safeIdx == i;
+                          return GestureDetector(
+                            onTap: () => setState(() => _catIndex = i),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              margin: const EdgeInsets.only(right: 8),
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              decoration: BoxDecoration(
+                                color: active ? AppColors.teal : Colors.transparent,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: active ? AppColors.teal : AppColors.border),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                cats[i],
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                                  color: active ? Colors.white : AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
               ),
               const SizedBox(height: 8),
               Divider(height: 1, color: AppColors.border),
@@ -448,25 +562,59 @@ class _ProductsBodyState extends State<_ProductsBody> {
 
         // ── Scrollable product list ───────────────────────────────────
         Expanded(
-          child: Obx(() {
-            final qtyMap = {for (final ci in cart.items) ci.product.id: ci.quantity};
-            return ListView.separated(
-              padding: const EdgeInsets.only(bottom: 120),
-              itemCount: products.length,
-              separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border, indent: 20, endIndent: 20),
-              itemBuilder: (_, i) {
-                final p = products[i];
-                return _ProductListItem(
-                  product: p,
-                  gradient: grad,
-                  qty: qtyMap[p.id] ?? 0,
-                  onAdd: () => widget.onAdd(p),
-                  onRemove: () => widget.onRemove(p),
-                  onTap: () => widget.onTap(p),
-                );
-              },
-            );
-          }),
+          child: _isLoading
+              ? ListView.separated(
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 120),
+                  itemCount: 5,
+                  separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border, indent: 20, endIndent: 20),
+                  itemBuilder: (_, _) => const VendorProductSkeleton(),
+                )
+              : _hasError
+                  ? RefreshIndicator(
+                      onRefresh: _load,
+                      color: AppColors.teal,
+                      child: ListView(
+                        children: const [
+                          SizedBox(height: 60),
+                          EmptyState(
+                            icon: Icons.wifi_off_rounded,
+                            title: 'Could not load products',
+                            subtitle: 'Pull down to try again.',
+                          ),
+                        ],
+                      ),
+                    )
+                  : products.isEmpty
+                      ? const EmptyState(
+                          icon: Icons.inventory_2_outlined,
+                          title: 'No products yet',
+                          subtitle: 'This vendor hasn\'t listed any products.',
+                        )
+                      : RefreshIndicator(
+                          onRefresh: _load,
+                          color: AppColors.teal,
+                          child: Obx(() {
+                            final qtyMap = {for (final ci in cart.items) ci.product.id: ci.quantity};
+                            return ListView.separated(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.only(bottom: 120),
+                              itemCount: products.length,
+                              separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border, indent: 20, endIndent: 20),
+                              itemBuilder: (_, i) {
+                                final p = products[i];
+                                return _ProductListItem(
+                                  product: p,
+                                  gradient: grad,
+                                  qty: qtyMap[p.id] ?? 0,
+                                  onAdd: () => widget.onAdd(p),
+                                  onRemove: () => widget.onRemove(p),
+                                  onTap: () => widget.onTap(p),
+                                );
+                              },
+                            );
+                          }),
+                        ),
         ),
       ],
     );
@@ -477,7 +625,7 @@ class _ProductsBodyState extends State<_ProductsBody> {
 
 class _ProductListItem extends StatelessWidget {
   final Product product;
-  final List<Color> gradient;
+  final Color gradient;
   final int qty;
   final VoidCallback onAdd;
   final VoidCallback onRemove;
@@ -509,7 +657,7 @@ class _ProductListItem extends StatelessWidget {
                 children: [
                   Text(
                     product.name,
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: product.available ? AppColors.textPrimary : AppColors.textMuted,
@@ -518,14 +666,14 @@ class _ProductListItem extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     product.description,
-                    style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textMuted, height: 1.5),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textMuted, height: 1.5),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 10),
                   Text(
                     product.formattedPrice,
-                    style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                   ),
                 ],
               ),
@@ -537,7 +685,7 @@ class _ProductListItem extends StatelessWidget {
                 Container(
                   width: 88, height: 80,
                   decoration: BoxDecoration(
-                    color: gradient[0].withValues(alpha: 0.1),
+                    color: gradient.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   clipBehavior: Clip.hardEdge,
@@ -548,15 +696,15 @@ class _ProductListItem extends StatelessWidget {
                           ? Image.network(
                               product.imageUrl!,
                               fit: BoxFit.cover,
-                              loadingBuilder: (_, child, p) => p == null ? child : Center(child: Icon(product.icon, size: 32, color: gradient[0])),
-                              errorBuilder: (_, _, _) => Center(child: Icon(product.icon, size: 32, color: gradient[0])),
+                              loadingBuilder: (_, child, p) => p == null ? child : Center(child: Icon(product.icon, size: 32, color: gradient)),
+                              errorBuilder: (_, _, _) => Center(child: Icon(product.icon, size: 32, color: gradient)),
                             )
-                          : Center(child: Icon(product.icon, size: 32, color: gradient[0])),
+                          : Center(child: Icon(product.icon, size: 32, color: gradient)),
                       if (!product.available)
                         Container(
                           color: Colors.black.withValues(alpha: 0.5),
                           alignment: Alignment.center,
-                          child: Text('Sold\nOut', style: GoogleFonts.poppins(fontSize: 9, fontWeight: FontWeight.w600, color: Colors.white), textAlign: TextAlign.center),
+                          child: Text('Sold\nOut', style: GoogleFonts.plusJakartaSans(fontSize: 9, fontWeight: FontWeight.w600, color: Colors.white), textAlign: TextAlign.center),
                         ),
                     ],
                   ),
@@ -570,7 +718,7 @@ class _ProductListItem extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
                             decoration: BoxDecoration(color: AppColors.teal, borderRadius: BorderRadius.circular(20)),
-                            child: Text('Add +', style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
+                            child: Text('Add +', style: GoogleFonts.plusJakartaSans(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
                           ),
                         )
                       // Inline stepper for quick adjustment
@@ -580,7 +728,7 @@ class _ProductListItem extends StatelessWidget {
                             _Btn(Icons.remove_rounded, onRemove, bg: AppColors.surfaceAlt),
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 8),
-                              child: Text('$qty', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: gradient[0])),
+                              child: Text('$qty', style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: gradient)),
                             ),
                             _Btn(Icons.add_rounded, onAdd, bg: AppColors.teal),
                           ],
@@ -615,7 +763,7 @@ class _Btn extends StatelessWidget {
 
 class _ProductSheet extends StatelessWidget {
   final Product product;
-  final List<Color> gradient;
+  final Color gradient;
   final CartController cart;
   final VoidCallback onAdd;
   final VoidCallback onRemove;
@@ -686,17 +834,17 @@ class _ProductSheet extends StatelessWidget {
               children: [
                 Text(
                   product.name,
-                  style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                  style: GoogleFonts.plusJakartaSans(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   product.description,
-                  style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted, height: 1.5),
+                  style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textMuted, height: 1.5),
                 ),
                 const SizedBox(height: 12),
                 Text(
                   product.formattedPrice,
-                  style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                  style: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: 20),
 
@@ -732,10 +880,10 @@ class _ProductSheet extends StatelessWidget {
                                 width: 38,
                                 child: Center(
                                   child: Text('$qty',
-                                      style: GoogleFonts.poppins(
+                                      style: GoogleFonts.plusJakartaSans(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w600,
-                                          color: qty > 0 ? gradient[0] : AppColors.textMuted)),
+                                          color: qty > 0 ? gradient : AppColors.textMuted)),
                                 ),
                               ),
                               GestureDetector(
@@ -756,7 +904,10 @@ class _ProductSheet extends StatelessWidget {
                         // Add button
                         Expanded(
                           child: GestureDetector(
-                            onTap: onAdd,
+                            onTap: () {
+                              onAdd();
+                              Navigator.pop(context);
+                            },
                             child: Container(
                               height: 50,
                               decoration: BoxDecoration(
@@ -766,7 +917,7 @@ class _ProductSheet extends StatelessWidget {
                               alignment: Alignment.center,
                               child: Text(
                                 'Add ${CartController.fmt(buttonTotal)}',
-                                style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
+                                style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
                               ),
                             ),
                           ),
@@ -784,7 +935,7 @@ class _ProductSheet extends StatelessWidget {
                     ),
                     alignment: Alignment.center,
                     child: Text('Currently unavailable',
-                        style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textMuted)),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textMuted)),
                   ),
               ],
             ),
@@ -797,13 +948,13 @@ class _ProductSheet extends StatelessWidget {
 
 class _SheetImagePlaceholder extends StatelessWidget {
   final Product product;
-  final List<Color> gradient;
+  final Color gradient;
   const _SheetImagePlaceholder({required this.product, required this.gradient});
 
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      gradient: LinearGradient(colors: gradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
+      color: gradient,
     ),
     child: Center(child: Icon(product.icon, size: 56, color: Colors.white.withValues(alpha: 0.7))),
   );

@@ -10,7 +10,6 @@ import 'auth_widgets.dart';
 // ─── Nigerian universities ────────────────────────────────────────────────────
 
 const _universities = [
-  // Federal
   'University of Lagos (UNILAG)',
   'University of Ibadan (UI)',
   'University of Nigeria, Nsukka (UNN)',
@@ -35,7 +34,6 @@ const _universities = [
   'Federal University, Birnin Kebbi',
   'Federal University, Lafia',
   'Federal University, Wukari',
-  // State
   'Lagos State University (LASU)',
   'Rivers State University',
   'Enugu State University of Science and Technology (ESUT)',
@@ -49,7 +47,6 @@ const _universities = [
   'Kano University of Science and Technology',
   'Adekunle Ajasin University',
   'Ambrose Alli University',
-  // Private
   'Covenant University',
   'Babcock University',
   'Pan-Atlantic University',
@@ -94,25 +91,45 @@ class _StudentRegisterScreenState extends State<StudentRegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _auth = Get.find<AuthController>();
 
-  final _name = TextEditingController();
-  final _email = TextEditingController();
-  final _pass = TextEditingController();
-  final _confirm = TextEditingController();
+  final _firstName = TextEditingController();
+  final _lastName  = TextEditingController();
+  final _email     = TextEditingController();
+  final _pass      = TextEditingController();
+  final _confirm   = TextEditingController();
 
   String? _university;
-  bool _obscurePass = true;
+  bool _obscurePass    = true;
   bool _obscureConfirm = true;
-  bool _termsAccepted = false;
-  bool _loading = false;
+  bool _termsAccepted  = false;
+  bool _loading        = false;
 
   @override
   void dispose() {
-    _name.dispose();
+    _firstName.dispose();
+    _lastName.dispose();
     _email.dispose();
     _pass.dispose();
     _confirm.dispose();
     super.dispose();
   }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+
+  String get _fullName => '${_firstName.text.trim()} ${_lastName.text.trim()}'.trim();
+
+  void _snack(String title, String msg, {IconData icon = Icons.info_rounded, Color iconColor = AppColors.orange}) {
+    Get.snackbar('', '',
+      titleText: Text(title, style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+      messageText: Text(msg, style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textSecondary)),
+      icon: Icon(icon, color: iconColor, size: 20),
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: AppColors.surface,
+      margin: const EdgeInsets.all(16),
+      borderRadius: 12,
+    );
+  }
+
+  // ── University bottom sheet ───────────────────────────────────────────────
 
   void _pickUniversity() {
     final searchCtrl = TextEditingController();
@@ -132,25 +149,18 @@ class _StudentRegisterScreenState extends State<StudentRegisterScreen> {
             ),
             child: Column(
               children: [
-                Container(
-                  margin: const EdgeInsets.only(top: 12, bottom: 4),
-                  width: 36, height: 4,
-                  decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                  child: Text('Select University', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                ),
+                Container(margin: const EdgeInsets.only(top: 12, bottom: 4), width: 36, height: 4, decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2))),
+                Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12), child: Text('Select University', style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: TextField(
                     controller: searchCtrl,
                     autofocus: true,
                     onChanged: (_) => setSheet(() {}),
-                    style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textPrimary),
+                    style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       hintText: 'Search university…',
-                      hintStyle: GoogleFonts.poppins(fontSize: 13, color: AppColors.textMuted),
+                      hintStyle: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textMuted),
                       prefixIcon: Icon(Icons.search_rounded, size: 18, color: AppColors.textMuted),
                       filled: true,
                       fillColor: AppColors.surfaceAlt,
@@ -167,14 +177,9 @@ class _StudentRegisterScreenState extends State<StudentRegisterScreen> {
                     separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border, indent: 16, endIndent: 16),
                     itemBuilder: (_, i) => ListTile(
                       dense: true,
-                      title: Text(filtered[i], style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textPrimary)),
-                      trailing: filtered[i] == _university
-                          ? const Icon(Icons.check_rounded, size: 18, color: AppColors.teal)
-                          : null,
-                      onTap: () {
-                        setState(() => _university = filtered[i]);
-                        Navigator.pop(context);
-                      },
+                      title: Text(filtered[i], style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textPrimary)),
+                      trailing: filtered[i] == _university ? const Icon(Icons.check_rounded, size: 18, color: AppColors.teal) : null,
+                      onTap: () { setState(() => _university = filtered[i]); Navigator.pop(context); },
                     ),
                   ),
                 ),
@@ -186,44 +191,41 @@ class _StudentRegisterScreenState extends State<StudentRegisterScreen> {
     );
   }
 
-  void _snack(String title, String msg, {Color iconColor = AppColors.orange, IconData icon = Icons.info_rounded}) {
-    Get.snackbar('', '',
-      titleText: Text(title, style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-      messageText: Text(msg, style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textSecondary)),
-      icon: Icon(icon, color: iconColor, size: 20),
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: AppColors.surface,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 12,
-    );
-  }
+  // ── Submit ────────────────────────────────────────────────────────────────
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_university == null) {
-      _snack('Pick a university', 'Please select your institution.', icon: Icons.school_rounded, iconColor: AppColors.teal);
-      return;
-    }
-    if (!_termsAccepted) {
-      _snack('Terms required', 'Please accept the terms to continue.');
-      return;
-    }
+    if (_university == null) { _snack('Pick a university', 'Please select your institution.', icon: Icons.school_rounded, iconColor: AppColors.teal); return; }
+    if (!_termsAccepted) { _snack('Terms required', 'Please accept the terms to continue.'); return; }
     setState(() => _loading = true);
-    await Future.delayed(const Duration(milliseconds: 1200));
-    _auth.role.value = 'student';
-    _auth.name.value = _name.text.trim();
-    _auth.email.value = _email.text.trim();
-    Get.offAll(() => const StudentShell());
+    try {
+      await _auth.registerStudent(
+        nameVal: _fullName,
+        emailVal: _email.text.trim(),
+        password: _pass.text,
+        university: _university!,
+      );
+      Get.offAll(() => const StudentShell());
+    } catch (e) {
+      _snack('Registration Failed', e.toString());
+    } finally {
+      setState(() => _loading = false);
+    }
   }
 
   Future<void> _googleSignIn() async {
     setState(() => _loading = true);
-    await Future.delayed(const Duration(milliseconds: 900));
-    _auth.role.value = 'student';
-    _auth.name.value = 'Google User';
-    _auth.email.value = 'user@gmail.com';
-    Get.offAll(() => const StudentShell());
+    try {
+      final ok = await _auth.googleSignIn();
+      if (ok) Get.offAll(() => const StudentShell());
+    } catch (e) {
+      _snack('Google Sign-In Failed', e.toString());
+    } finally {
+      setState(() => _loading = false);
+    }
   }
+
+  // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -231,35 +233,76 @@ class _StudentRegisterScreenState extends State<StudentRegisterScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
-        leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded), onPressed: Get.back),
+        leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20), onPressed: Get.back),
       ),
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                 child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 4),
-                      RoleBadge('Student', AppColors.teal),
-                      const SizedBox(height: 20),
-                      Text('Create your account', style: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.w600, color: AppColors.textPrimary, letterSpacing: -0.3)),
+                      // ── Header ───────────────────────────────────────────
+                      Text("Let's get started", style: GoogleFonts.plusJakartaSans(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.textPrimary, letterSpacing: -0.5)),
+                      const SizedBox(height: 8),
+                      Text("We just need a bit more information.\nEnter your details to get started.", style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textSecondary, height: 1.55)),
+                      const SizedBox(height: 28),
+
+                      // ── Email ─────────────────────────────────────────────
+                      _Label('Email address'),
                       const SizedBox(height: 6),
-                      Text('Discover vendors at the next campus fair.', style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textSecondary, height: 1.5)),
-                      const SizedBox(height: 32),
+                      CFTextField(controller: _email, hint: 'example@email.com', prefixIcon: Icons.mail_outline_rounded, keyboardType: TextInputType.emailAddress, validator: (v) => v!.contains('@') ? null : 'Enter a valid email'),
+                      const SizedBox(height: 18),
 
-                      CFTextField(controller: _name, label: 'Full name', hint: 'Adaeze Okonkwo', prefixIcon: Icons.person_outline_rounded, validator: (v) => v!.trim().length >= 2 ? null : 'Enter your full name'),
-                      const SizedBox(height: 14),
+                      // ── First + Last name ─────────────────────────────────
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _Label('First name'),
+                                const SizedBox(height: 6),
+                                CFTextField(
+                                  controller: _firstName,
+                                  hint: 'e.g John',
+                                  validator: (v) => v!.trim().isNotEmpty ? null : 'Required',
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _Label('Last name'),
+                                const SizedBox(height: 6),
+                                CFTextField(
+                                  controller: _lastName,
+                                  hint: 'e.g Doe',
+                                  validator: (v) => v!.trim().isNotEmpty ? null : 'Required',
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
 
-                      // University picker
+                      // ── University ────────────────────────────────────────
+                      _Label('University'),
+                      const SizedBox(height: 6),
                       GestureDetector(
                         onTap: _pickUniversity,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                          height: 52,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
                             color: AppColors.surfaceAlt,
                             borderRadius: BorderRadius.circular(12),
@@ -268,28 +311,30 @@ class _StudentRegisterScreenState extends State<StudentRegisterScreen> {
                           child: Row(
                             children: [
                               Icon(Icons.school_rounded, size: 18, color: _university != null ? AppColors.teal : AppColors.textMuted),
-                              const SizedBox(width: 12),
-                              Expanded(child: Text(_university ?? 'Select university', style: GoogleFonts.poppins(fontSize: 13, color: _university != null ? AppColors.textPrimary : AppColors.textMuted))),
+                              const SizedBox(width: 10),
+                              Expanded(child: Text(_university ?? 'Select university', style: GoogleFonts.plusJakartaSans(fontSize: 13, color: _university != null ? AppColors.textPrimary : AppColors.textMuted))),
                               Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: AppColors.textMuted),
                             ],
                           ),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 18),
 
-                      CFTextField(controller: _email, label: 'Email address', hint: 'you@university.edu', prefixIcon: Icons.mail_outline_rounded, keyboardType: TextInputType.emailAddress, validator: (v) => v!.contains('@') ? null : 'Enter a valid email'),
-                      const SizedBox(height: 14),
+                      // ── Password ──────────────────────────────────────────
+                      _Label('Password'),
+                      const SizedBox(height: 6),
+                      CFTextField(controller: _pass, hint: '••••••••', prefixIcon: Icons.lock_outline_rounded, obscure: _obscurePass, suffix: EyeToggle(obscure: _obscurePass, onTap: () => setState(() => _obscurePass = !_obscurePass)), validator: (v) => v!.length >= 6 ? null : 'Min 6 characters'),
+                      const SizedBox(height: 18),
 
-                      CFTextField(controller: _pass, label: 'Password', hint: '••••••••', prefixIcon: Icons.lock_outline_rounded, obscure: _obscurePass, suffix: EyeToggle(obscure: _obscurePass, onTap: () => setState(() => _obscurePass = !_obscurePass)), validator: (v) => v!.length >= 6 ? null : 'Min 6 characters'),
-                      const SizedBox(height: 14),
+                      _Label('Confirm password'),
+                      const SizedBox(height: 6),
+                      CFTextField(controller: _confirm, hint: '••••••••', prefixIcon: Icons.lock_outline_rounded, obscure: _obscureConfirm, suffix: EyeToggle(obscure: _obscureConfirm, onTap: () => setState(() => _obscureConfirm = !_obscureConfirm)), validator: (v) => v == _pass.text ? null : "Passwords don't match"),
+                      const SizedBox(height: 18),
 
-                      CFTextField(controller: _confirm, label: 'Confirm password', hint: '••••••••', prefixIcon: Icons.lock_outline_rounded, obscure: _obscureConfirm, suffix: EyeToggle(obscure: _obscureConfirm, onTap: () => setState(() => _obscureConfirm = !_obscureConfirm)), validator: (v) => v == _pass.text ? null : "Passwords don't match"),
-                      const SizedBox(height: 24),
-
-                      // Google alternative
+                      // ── Google ────────────────────────────────────────────
                       Row(children: [
                         const Expanded(child: Divider()),
-                        Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('or', style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textMuted))),
+                        Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('or sign up with', style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textMuted))),
                         const Expanded(child: Divider()),
                       ]),
                       const SizedBox(height: 16),
@@ -299,8 +344,9 @@ class _StudentRegisterScreenState extends State<StudentRegisterScreen> {
                       ),
                       const SizedBox(height: 24),
 
+                      // ── Terms ─────────────────────────────────────────────
                       TermsRow(accepted: _termsAccepted, onChanged: (v) => setState(() => _termsAccepted = v ?? false)),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
@@ -313,3 +359,20 @@ class _StudentRegisterScreenState extends State<StudentRegisterScreen> {
     );
   }
 }
+
+// ─── Local helpers ────────────────────────────────────────────────────────────
+
+class _Label extends StatelessWidget {
+  final String text;
+  const _Label(this.text);
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Text(text, style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+      const SizedBox(width: 3),
+      const Text('*', style: TextStyle(color: AppColors.orange, fontSize: 13, fontWeight: FontWeight.w600)),
+    ],
+  );
+}
+

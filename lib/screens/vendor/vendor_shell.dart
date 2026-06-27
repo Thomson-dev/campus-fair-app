@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../controllers/vendor_data_controller.dart';
 import '../../core/colors.dart';
 import 'dashboard_tab.dart';
 import 'vendor_orders_tab.dart';
@@ -14,8 +16,26 @@ class VendorShell extends StatefulWidget {
 
 class _VendorShellState extends State<VendorShell> {
   int _index = 0;
+  Worker? _tabWorker;
 
   final _tabs = const [DashboardTab(), VendorOrdersTab(), CatalogTab(), VendorProfileTab()];
+
+  @override
+  void initState() {
+    super.initState();
+    final ctrl = Get.find<VendorDataController>();
+    _tabWorker = ever<int?>(ctrl.pendingTabIndex, (i) {
+      if (i == null) return;
+      ctrl.pendingTabIndex.value = null;
+      setState(() => _index = i);
+    });
+  }
+
+  @override
+  void dispose() {
+    _tabWorker?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

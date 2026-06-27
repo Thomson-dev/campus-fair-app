@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "822630078664",
+    "project_id": "campus-fair-c13cc",
+    "storage_bucket": "campus-fair-c13cc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:822630078664:android:459f16430e874671eaadfd",
+        "android_client_info": {
+          "package_name": "com.example.campus_fair"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "822630078664-acrmn4os09476i49btu9gfru2niamtpj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.campus_fair",
+            "certificate_hash": "d685bc14558748055bd8723c5327a9b444de60af"
+          }
+        },
+        {
+          "client_id": "822630078664-uc6i3ksc41574sof48hivnptarie74e4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBP4n9-KqmZ3hVFw-_Qwi7fEi2Sxc2LAxE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "822630078664-uc6i3ksc41574sof48hivnptarie74e4.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "822630078664-199mdklpgbv3orig8ugplooqs4gg943d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.campusFair"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

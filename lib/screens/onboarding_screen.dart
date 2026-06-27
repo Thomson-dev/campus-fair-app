@@ -19,23 +19,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
     _Slide(
       icon: Icons.dialpad_rounded,
       iconColor: AppColors.teal,
-      bgColor: Color(0xFF0F9E7B),
+      bgColor: AppColors.orange,
       title: 'Type. Save.\nStay Connected.',
       body: 'Discover every vendor at your campus trade fair. Enter their 6-character booth code to save them permanently — long after the event ends.',
     ),
     _Slide(
       icon: Icons.shopping_bag_rounded,
       iconColor: AppColors.orange,
-      bgColor: Color(0xFFE8621A),
+      bgColor: AppColors.amber,
       title: 'Browse. Pick.\nOrder Anytime.',
       body: 'Shop from vendors you met at the fair. Browse their full catalog, add to cart, and order from your phone — no event needed.',
     ),
     _Slide(
       icon: Icons.verified_rounded,
       iconColor: AppColors.purple,
-      bgColor: Color(0xFF6B4FD8),
-      title: 'Pay Safe.\nEvery Time.',
-      body: 'Full upfront payment via Paystack. Automatic refund if a vendor rejects. Every naira protected, every order tracked end to end.',
+      bgColor: AppColors.purple,
+      title: 'Pay in Person.\nEvery Time.',
+      body: 'No upfront payment. Pay the vendor in cash or by transfer when you receive your order — at pickup, your hostel, or the next trade fair.',
     ),
   ];
 
@@ -76,7 +76,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
                     foregroundColor: AppColors.textMuted,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   ),
-                  child: Text('Skip', style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textMuted)),
+                  child: Text('Skip', style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textMuted)),
                 ),
               ),
             ),
@@ -137,7 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with TickerProvider
                             children: [
                               Text(
                                 isLast ? 'Get Started' : 'Continue',
-                                style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white),
+                                style: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white),
                               ),
                               const SizedBox(width: 8),
                               Icon(isLast ? Icons.rocket_launch_rounded : Icons.arrow_forward_rounded, color: Colors.white, size: 18),
@@ -210,7 +210,7 @@ class _SlidePage extends StatelessWidget {
           // Title
           Text(
             slide.title,
-            style: GoogleFonts.poppins(fontSize: 30, fontWeight: FontWeight.w600, color: AppColors.textPrimary, height: 1.18, letterSpacing: -0.5),
+            style: GoogleFonts.plusJakartaSans(fontSize: 30, fontWeight: FontWeight.w600, color: AppColors.textPrimary, height: 1.18, letterSpacing: -0.5),
             textAlign: TextAlign.center,
           ),
 
@@ -219,7 +219,7 @@ class _SlidePage extends StatelessWidget {
           // Body
           Text(
             slide.body,
-            style: GoogleFonts.poppins(fontSize: 14, color: AppColors.textSecondary, height: 1.75),
+            style: GoogleFonts.plusJakartaSans(fontSize: 14, color: AppColors.textSecondary, height: 1.75),
             textAlign: TextAlign.center,
           ),
         ],

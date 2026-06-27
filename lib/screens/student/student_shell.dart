@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../controllers/student_data_controller.dart';
 import '../../core/colors.dart';
+import '../../data/mock_data.dart';
+import '../../services/notification_service.dart';
 import '../../widgets/cf_widgets.dart';
+import 'announcement_detail_screen.dart';
 import 'home_tab.dart';
 import 'explore_tab.dart';
 import 'saved_tab.dart';
@@ -18,17 +22,60 @@ class StudentShell extends StatefulWidget {
 
 class _StudentShellState extends State<StudentShell> {
   int _index = 0;
+  Worker? _announcementWorker;
+  Worker? _exploreCategoryWorker;
 
   static const _tabs = [HomeTab(), ExploreTab(), SavedTab(), OrdersTab()];
 
-  void _showCodeEntry() {
-    HapticFeedback.mediumImpact();
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (_) => const _CodeEntrySheet(),
-    );
+  void _showCodeEntry() => showCodeEntrySheet(context);
+
+  void _openAnnouncement(Map<String, String> data) {
+    Get.to(() => AnnouncementDetailScreen(
+      announcement: Announcement.fromJson({
+        'id': data['announcementId'],
+        'text': data['text'],
+        'imageUrl': (data['imageUrl']?.isEmpty ?? true) ? null : data['imageUrl'],
+        'createdAt': data['createdAt'],
+      }),
+      vendorId: data['vendorId'] ?? '',
+      vendorName: data['vendorName'] ?? 'Vendor',
+    ));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    final studentCtrl = Get.find<StudentDataController>();
+    _exploreCategoryWorker = ever<String?>(studentCtrl.pendingExploreCategory, (cat) {
+      if (cat == null) return;
+      setState(() => _index = 1);
+    });
+
+    // NotificationService is registered via Get.putAsync — it may not have
+    // finished initialising yet (permission prompt + token registration are
+    // awaited steps), so don't crash if it isn't ready.
+    if (!Get.isRegistered<NotificationService>()) return;
+    final notif = Get.find<NotificationService>();
+    _announcementWorker = ever<Map<String, String>?>(notif.pendingAnnouncement, (data) {
+      if (data == null) return;
+      notif.pendingAnnouncement.value = null;
+      _openAnnouncement(data);
+    });
+    // Cold start: the notification may have already been consumed into
+    // pendingAnnouncement before this widget existed to react via `ever`.
+    final initial = notif.pendingAnnouncement.value;
+    if (initial != null) {
+      notif.pendingAnnouncement.value = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openAnnouncement(initial));
+    }
+  }
+
+  @override
+  void dispose() {
+    _announcementWorker?.dispose();
+    _exploreCategoryWorker?.dispose();
+    super.dispose();
   }
 
   @override
@@ -37,53 +84,10 @@ class _StudentShellState extends State<StudentShell> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: IndexedStack(index: _index, children: _tabs),
-      floatingActionButton: _CodeFab(onTap: _showCodeEntry),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: _BottomBar(
         index: _index,
         onTap: (i) => setState(() => _index = i),
-      ),
-    );
-  }
-}
-
-// ─── Center FAB ───────────────────────────────────────────────────────────────
-
-class _CodeFab extends StatelessWidget {
-  final VoidCallback onTap;
-  const _CodeFab({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 62,
-        height: 62,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [AppColors.orange, Color(0xFFD94040)],
-          ),
-          shape: BoxShape.circle,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.dialpad_rounded, color: Colors.white, size: 24),
-            const SizedBox(height: 2),
-            Text(
-              'Code',
-              style: GoogleFonts.poppins(
-                fontSize: 8,
-                color: Colors.white.withValues(alpha: 0.9),
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.4,
-              ),
-            ),
-          ],
-        ),
+        onCode: _showCodeEntry,
       ),
     );
   }
@@ -94,34 +98,63 @@ class _CodeFab extends StatelessWidget {
 class _BottomBar extends StatelessWidget {
   final int index;
   final void Function(int) onTap;
+  final VoidCallback onCode;
 
-  const _BottomBar({required this.index, required this.onTap});
+  const _BottomBar({required this.index, required this.onTap, required this.onCode});
 
   @override
   Widget build(BuildContext context) {
-    return BottomAppBar(
-      color: AppColors.surface,
-      elevation: 0,
-      notchMargin: 10,
-      shape: const CircularNotchedRectangle(),
-      padding: EdgeInsets.zero,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.border, width: 0.5)),
-        ),
-        height: 60,
-        child: Row(
-          children: [
-            _NavItem(icon: Icons.home_rounded, outline: Icons.home_outlined, label: 'Home', active: index == 0, onTap: () => onTap(0)),
-            _NavItem(icon: Icons.explore_rounded, outline: Icons.explore_outlined, label: 'Explore', active: index == 1, onTap: () => onTap(1)),
-            const Spacer(),
-            _NavItem(icon: Icons.bookmark_rounded, outline: Icons.bookmark_border_rounded, label: 'Saved', active: index == 2, onTap: () => onTap(2)),
-            _NavItem(icon: Icons.receipt_long_rounded, outline: Icons.receipt_long_outlined, label: 'Orders', active: index == 3, onTap: () => onTap(3)),
-          ],
-        ),
+    final bottomPad = MediaQuery.of(context).padding.bottom;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border, width: 0.5)),
+      ),
+      padding: EdgeInsets.only(bottom: bottomPad),
+      height: 76 + bottomPad,
+      child: Row(
+        children: [
+          _NavItem(icon: Icons.home_rounded,         outline: Icons.home_outlined,          label: 'Home',    active: index == 0, onTap: () => onTap(0)),
+          _NavItem(icon: Icons.explore_rounded,      outline: Icons.explore_outlined,       label: 'Explore', active: index == 1, onTap: () => onTap(1)),
+          _CodeItem(onTap: onCode),
+          _NavItem(icon: Icons.bookmark_rounded,     outline: Icons.bookmark_border_rounded, label: 'Saved',  active: index == 2, onTap: () => onTap(2)),
+          _NavItem(icon: Icons.receipt_long_rounded, outline: Icons.receipt_long_outlined,  label: 'Orders',  active: index == 3, onTap: () => onTap(3)),
+        ],
       ),
     );
   }
+}
+
+class _CodeItem extends StatelessWidget {
+  final VoidCallback onTap;
+  const _CodeItem({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 40,
+            height: 28,
+            decoration: BoxDecoration(
+              color: AppColors.orange,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(Icons.dialpad_rounded, color: Colors.white, size: 18),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Code',
+            style: GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.orange),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _NavItem extends StatelessWidget {
@@ -148,24 +181,15 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              decoration: BoxDecoration(
-                color: active ? AppColors.orange.withValues(alpha: 0.12) : Colors.transparent,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Icon(
-                active ? icon : outline,
-                size: 22,
-                color: active ? AppColors.orange : AppColors.textMuted,
-              ),
+            Icon(
+              active ? icon : outline,
+              size: 24,
+              color: active ? AppColors.orange : AppColors.textMuted,
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 3),
             Text(
               label,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 10,
                 fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                 color: active ? AppColors.orange : AppColors.textMuted,
@@ -180,16 +204,27 @@ class _NavItem extends StatelessWidget {
 
 // ─── Code Entry Sheet ─────────────────────────────────────────────────────────
 
-class _CodeEntrySheet extends StatefulWidget {
-  const _CodeEntrySheet();
-
-  @override
-  State<_CodeEntrySheet> createState() => _CodeEntrySheetState();
+void showCodeEntrySheet(BuildContext context) {
+  HapticFeedback.mediumImpact();
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (_) => const CodeEntrySheet(),
+  );
 }
 
-class _CodeEntrySheetState extends State<_CodeEntrySheet> {
+class CodeEntrySheet extends StatefulWidget {
+  const CodeEntrySheet({super.key});
+
+  @override
+  State<CodeEntrySheet> createState() => _CodeEntrySheetState();
+}
+
+class _CodeEntrySheetState extends State<CodeEntrySheet> {
   final _ctrl = TextEditingController();
-  bool _error = false;
+  bool _error   = false;
+  bool _loading = false;
 
   @override
   void dispose() {
@@ -197,34 +232,30 @@ class _CodeEntrySheetState extends State<_CodeEntrySheet> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final code = _ctrl.text.trim().toUpperCase();
-    if (code.length < 4) {
-      setState(() => _error = true);
-      return;
+    if (code.length < 4) { setState(() => _error = true); return; }
+    setState(() => _loading = true);
+    try {
+      final synced = await Get.find<StudentDataController>().saveByCodeOrQueue(code);
+      Get.back();
+      HapticFeedback.lightImpact();
+      Get.snackbar('', '',
+        titleText: Text(synced ? 'Vendor Saved!' : 'Saved offline', style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+        messageText: Text(
+          synced ? '$code added to your Saved tab.' : "$code will sync to your Saved tab once you're back online.",
+          style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textSecondary),
+        ),
+        icon: Icon(synced ? Icons.bookmark_added_rounded : Icons.cloud_off_rounded, color: synced ? AppColors.teal : AppColors.amber, size: 22),
+        backgroundColor: AppColors.surface,
+        snackPosition: SnackPosition.TOP,
+        margin: const EdgeInsets.all(16),
+        borderRadius: 14,
+        duration: const Duration(seconds: 2),
+      );
+    } catch (e) {
+      setState(() { _error = true; _loading = false; });
     }
-    Get.back();
-    HapticFeedback.lightImpact();
-    Get.snackbar(
-      '',
-      '',
-      titleText: Text(
-        'Vendor Saved!',
-        style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.textPrimary),
-      ),
-      messageText: Text(
-        'Code $code accepted — check your Saved tab.',
-        style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textSecondary),
-      ),
-      icon: const Icon(Icons.bookmark_added_rounded, color: AppColors.teal, size: 22),
-      backgroundColor: AppColors.surface,
-      snackPosition: SnackPosition.TOP,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 14,
-      duration: const Duration(seconds: 2),
-      borderColor: AppColors.border,
-      borderWidth: 1,
-    );
   }
 
   @override
@@ -252,11 +283,7 @@ class _CodeEntrySheetState extends State<_CodeEntrySheet> {
             width: 68,
             height: 68,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.orange, Color(0xFFD94040)],
-              ),
+              color: AppColors.orange,
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Icon(Icons.dialpad_rounded, color: Colors.white, size: 32),
@@ -264,7 +291,7 @@ class _CodeEntrySheetState extends State<_CodeEntrySheet> {
           const SizedBox(height: 18),
           Text(
             'Enter Vendor Code',
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 22,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -274,7 +301,7 @@ class _CodeEntrySheetState extends State<_CodeEntrySheet> {
           const SizedBox(height: 6),
           Text(
             "Find the code on the vendor's booth table card",
-            style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textSecondary, height: 1.5),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textSecondary, height: 1.5),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 28),
@@ -286,7 +313,7 @@ class _CodeEntrySheetState extends State<_CodeEntrySheet> {
             textAlign: TextAlign.center,
             maxLength: 7,
             onChanged: (_) => setState(() => _error = false),
-            style: GoogleFonts.poppins(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 30,
               fontWeight: FontWeight.w600,
               letterSpacing: 10,
@@ -295,7 +322,7 @@ class _CodeEntrySheetState extends State<_CodeEntrySheet> {
             decoration: InputDecoration(
               counterText: '',
               hintText: 'MK–2091',
-              hintStyle: GoogleFonts.poppins(
+              hintStyle: GoogleFonts.plusJakartaSans(
                 fontSize: 26,
                 fontWeight: FontWeight.w300,
                 letterSpacing: 8,
@@ -328,14 +355,15 @@ class _CodeEntrySheetState extends State<_CodeEntrySheet> {
             width: double.infinity,
             child: CFButton(
               label: 'Save Vendor',
-              onTap: _submit,
+              onTap: _loading ? null : _submit,
+              loading: _loading,
               icon: Icons.bookmark_add_rounded,
             ),
           ),
           const SizedBox(height: 12),
           Text(
             'Codes are 6–7 characters · printed on the booth table card',
-            style: GoogleFonts.poppins(fontSize: 11, color: AppColors.textMuted, height: 1.4),
+            style: GoogleFonts.plusJakartaSans(fontSize: 11, color: AppColors.textMuted, height: 1.4),
             textAlign: TextAlign.center,
           ),
         ],

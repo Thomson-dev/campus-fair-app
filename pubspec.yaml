@@ -13,22 +13,49 @@ dependencies:
   google_fonts: ^6.2.1
   get: ^4.6.6
   flutter_native_splash: ^2.4.1
+  firebase_core: ^3.13.1
+  firebase_auth: ^5.5.3
+  google_sign_in: ^6.2.2
+  dio: ^5.7.0
+  flutter_secure_storage: ^9.2.2
+  firebase_messaging: ^15.1.0
+  flutter_local_notifications: ^18.0.0
   google_maps_flutter: ^2.9.0
   geolocator: ^13.0.2
   geocoding: ^3.0.0
+  image_picker: ^1.1.2
+  share_plus: ^12.0.2
+  path_provider: ^2.1.6
+  connectivity_plus: ^7.1.1
+  shared_preferences: ^2.5.5
+  url_launcher: ^6.3.2
+  package_info_plus: ^9.0.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1
 
 flutter_native_splash:
-  color: "#FFFFFF"
-  color_dark: "#09090E"
+  color: "#4F46E5"
+  color_dark: "#4F46E5"
   android_12:
-    color: "#FFFFFF"
-    color_dark: "#09090E"
-  web: false
+    color: "#4F46E5"
+    color_dark: "#4F46E5"
+  ios: true
+  android: true
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "assets/icon/icon_background.png"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  remove_alpha_ios: true
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/google.png

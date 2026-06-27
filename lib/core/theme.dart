@@ -57,20 +57,20 @@ abstract class AppTheme {
 
   static TextTheme _textTheme(TextTheme base, Color tp, Color ts, Color tm) =>
       GoogleFonts.poppinsTextTheme(base).copyWith(
-        displayLarge:  GoogleFonts.poppins(fontSize: 36, fontWeight: FontWeight.w600, color: tp, letterSpacing: -0.5),
-        displayMedium: GoogleFonts.poppins(fontSize: 28, fontWeight: FontWeight.w600, color: tp, letterSpacing: -0.4),
-        displaySmall:  GoogleFonts.poppins(fontSize: 22, fontWeight: FontWeight.w500, color: tp, letterSpacing: -0.3),
-        headlineMedium:GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w500, color: tp),
-        headlineSmall: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w500, color: tp),
-        titleLarge:    GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w600, color: tp),
-        titleMedium:   GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w500, color: tp),
-        titleSmall:    GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w500, color: tp),
-        bodyLarge:     GoogleFonts.poppins(fontSize: 14, color: ts, height: 1.7),
-        bodyMedium:    GoogleFonts.poppins(fontSize: 12, color: ts, height: 1.7),
-        bodySmall:     GoogleFonts.poppins(fontSize: 11, color: tm, height: 1.6),
-        labelLarge:    GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: tp),
-        labelMedium:   GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w500, color: ts, letterSpacing: 0.3),
-        labelSmall:    GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w600, color: tm, letterSpacing: 1.2),
+        displayLarge:  GoogleFonts.plusJakartaSans(fontSize: 36, fontWeight: FontWeight.w600, color: tp, letterSpacing: -0.5),
+        displayMedium: GoogleFonts.plusJakartaSans(fontSize: 28, fontWeight: FontWeight.w600, color: tp, letterSpacing: -0.4),
+        displaySmall:  GoogleFonts.plusJakartaSans(fontSize: 22, fontWeight: FontWeight.w500, color: tp, letterSpacing: -0.3),
+        headlineMedium:GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w500, color: tp),
+        headlineSmall: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w500, color: tp),
+        titleLarge:    GoogleFonts.plusJakartaSans(fontSize: 16, fontWeight: FontWeight.w600, color: tp),
+        titleMedium:   GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w500, color: tp),
+        titleSmall:    GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w500, color: tp),
+        bodyLarge:     GoogleFonts.plusJakartaSans(fontSize: 14, color: ts, height: 1.7),
+        bodyMedium:    GoogleFonts.plusJakartaSans(fontSize: 12, color: ts, height: 1.7),
+        bodySmall:     GoogleFonts.plusJakartaSans(fontSize: 11, color: tm, height: 1.6),
+        labelLarge:    GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: tp),
+        labelMedium:   GoogleFonts.plusJakartaSans(fontSize: 11, fontWeight: FontWeight.w500, color: ts, letterSpacing: 0.3),
+        labelSmall:    GoogleFonts.plusJakartaSans(fontSize: 10, fontWeight: FontWeight.w600, color: tm, letterSpacing: 1.2),
       );
 
   static AppBarTheme _appBar(Color bg, Color fg) => AppBarTheme(
@@ -78,7 +78,7 @@ abstract class AppTheme {
     elevation: 0,
     scrolledUnderElevation: 0,
     centerTitle: false,
-    titleTextStyle: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w500, color: fg),
+    titleTextStyle: GoogleFonts.plusJakartaSans(fontSize: 18, fontWeight: FontWeight.w500, color: fg),
     iconTheme: IconThemeData(color: fg, size: 22),
   );
 
@@ -90,7 +90,7 @@ abstract class AppTheme {
     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: border)),
     focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.orange, width: 1.5)),
     errorBorder:   OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.red)),
-    hintStyle: GoogleFonts.poppins(fontSize: 13, color: hint),
+    hintStyle: GoogleFonts.plusJakartaSans(fontSize: 13, color: hint),
   );
 
   static BottomNavigationBarThemeData _navBar(Color bg, Color unselected) => BottomNavigationBarThemeData(

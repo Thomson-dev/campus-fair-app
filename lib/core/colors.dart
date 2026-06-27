@@ -13,29 +13,30 @@ const _dTextPrimary   = Color(0xFFE2DDD5);
 const _dTextSecondary = Color(0xFF8B8B9E);
 const _dTextMuted     = Color(0xFF444455);
 
-// ─── Raw palette — Lagos Sun (light mode) ───────────────────────────────────
-// Warm white base, bold orange, deep brown. Feels like a trade fair in daylight.
+// ─── Raw palette — light mode ───────────────────────────────────────────────
+// Indigo primary · orange accent · green success · slate background.
 
-const _lBackground    = Color(0xFFFDFAF5); // warm white
-const _lSurface       = Color(0xFFF5EFE4); // warm cream cards
-const _lSurfaceAlt    = Color(0xFFEDE3D1); // inputs, tags, alt surfaces
-const _lSurfaceHigh   = Color(0xFFE4D8C4); // pressed/elevated surfaces
-const _lBorder        = Color(0xFFE2D5C4); // warm visible dividers
-const _lBorderLight   = Color(0xFFEAE0D2); // lighter borders
-const _lTextPrimary   = Color(0xFF2D1F0E); // deep brown — body + headings
-const _lTextSecondary = Color(0xFF6B5A48); // mid brown — secondary text
-const _lTextMuted     = Color(0xFF9E8E7A); // warm gray — captions, hints
+const _lBackground    = Color(0xFFF8FAFC); // slate-50
+const _lSurface       = Color(0xFFFFFFFF); // white cards
+const _lSurfaceAlt    = Color(0xFFF1F5F9); // slate-100 — inputs, tags
+const _lSurfaceHigh   = Color(0xFFE2E8F0); // slate-200 — pressed/elevated
+const _lBorder        = Color(0xFFE2E8F0); // slate-200 dividers
+const _lBorderLight   = Color(0xFFF1F5F9); // slate-100 border
+const _lTextPrimary   = Color(0xFF0F172A); // slate-900
+const _lTextSecondary = Color(0xFF475569); // slate-600
+const _lTextMuted     = Color(0xFF94A3B8); // slate-400 — captions, hints
 
 // ─── AppColors ────────────────────────────────────────────────────────────────
 
 abstract class AppColors {
-  // Brand — Lagos Sun primary palette
-  static const orange      = Color(0xFFE8561A); // bold orange (primary CTA)
-  static const orangeLight = Color(0xFFFF7035);
-  static const teal        = Color(0xFF0F9E7B); // kept as interactive accent
-  static const purple      = Color(0xFF6B4FD8);
-  static const red         = Color(0xFFD94040);
-  static const amber       = Color(0xFFC98A10);
+  // Brand palette — Indigo + Orange
+  static const orange      = Color(0xFF4F46E5); // indigo — primary CTA / interactive
+  static const orangeLight = Color(0xFF6366F1); // lighter indigo
+  static const teal        = Color(0xFF22C55E); // green — success / positive states
+  static const purple      = Color(0xFF7C3AED); // violet — tertiary accent
+  static const red         = Color(0xFFEF4444); // semantic — errors / disputes
+  static const amber       = Color(0xFFF97316); // orange accent — secondary CTA / warnings
+  static const success     = Color(0xFF22C55E); // alias for teal
   static const white       = Color(0xFFFFFFFF);
   static const black       = Color(0xFF000000);
 
@@ -67,11 +68,11 @@ abstract class AppColors {
   static Color get textSecondary => Get.isDarkMode ? _dTextSecondary : _lTextSecondary;
   static Color get textMuted     => Get.isDarkMode ? _dTextMuted     : _lTextMuted;
 
-  static const List<List<Color>> vendorGradients = [
-    [Color(0xFFE8561A), Color(0xFFD94040)], // orange-red  (Zara Eats)
-    [Color(0xFF6B4FD8), Color(0xFF3B2FA0)], // purple      (Lagos Fashion)
-    [Color(0xFF0F9E7B), Color(0xFF0A7A5E)], // teal        (TechHub)
-    [Color(0xFFD94088), Color(0xFF9B2FAA)], // pink-purple (Wellness by Ada)
-    [Color(0xFFC98A10), Color(0xFFE8561A)], // amber-orange(ArtCraft)
+  static const List<Color> vendorColors = [
+    Color(0xFF4F46E5), // indigo
+    Color(0xFFF97316), // orange
+    Color(0xFF22C55E), // green
+    Color(0xFF6366F1), // light indigo
+    Color(0xFF8B5CF6), // purple
   ];
 }

@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../controllers/auth_controller.dart';
 import '../../core/colors.dart';
 import '../../widgets/cf_widgets.dart';
-import '../student/student_shell.dart';
+import '../organizer/organizer_shell.dart';
 import 'auth_widgets.dart';
 
 class OrganizerRegisterScreen extends StatefulWidget {
@@ -43,8 +43,8 @@ class _OrganizerRegisterScreenState extends State<OrganizerRegisterScreen> {
 
   void _snack(String title, String msg) {
     Get.snackbar('', '',
-      titleText: Text(title, style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-      messageText: Text(msg, style: GoogleFonts.poppins(fontSize: 12, color: AppColors.textSecondary)),
+      titleText: Text(title, style: GoogleFonts.plusJakartaSans(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+      messageText: Text(msg, style: GoogleFonts.plusJakartaSans(fontSize: 12, color: AppColors.textSecondary)),
       icon: const Icon(Icons.info_rounded, color: AppColors.purple, size: 20),
       snackPosition: SnackPosition.TOP,
       backgroundColor: AppColors.surface,
@@ -60,11 +60,20 @@ class _OrganizerRegisterScreenState extends State<OrganizerRegisterScreen> {
       return;
     }
     setState(() => _loading = true);
-    await Future.delayed(const Duration(milliseconds: 1200));
-    _auth.role.value = 'organizer';
-    _auth.name.value = _name.text.trim();
-    _auth.email.value = _email.text.trim();
-    Get.offAll(() => const StudentShell());
+    try {
+      await _auth.registerOrganizer(
+        nameVal: _name.text.trim(),
+        emailVal: _email.text.trim(),
+        password: _pass.text,
+        phone: _phone.text.trim(),
+        institution: _institution.text.trim(),
+      );
+      Get.offAll(() => const OrganizerShell());
+    } catch (e) {
+      _snack('Registration Failed', e.toString());
+    } finally {
+      setState(() => _loading = false);
+    }
   }
 
   @override
@@ -86,12 +95,10 @@ class _OrganizerRegisterScreenState extends State<OrganizerRegisterScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: 4),
-                      RoleBadge('Organizer', AppColors.purple),
-                      const SizedBox(height: 20),
-                      Text('Create your account', style: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.w600, color: AppColors.textPrimary, letterSpacing: -0.3)),
+                      const SizedBox(height: 24),
+                      Text('Create your account', style: GoogleFonts.plusJakartaSans(fontSize: 24, fontWeight: FontWeight.w600, color: AppColors.textPrimary, letterSpacing: -0.3)),
                       const SizedBox(height: 6),
-                      Text('Host and manage campus trade fair events.', style: GoogleFonts.poppins(fontSize: 13, color: AppColors.textSecondary, height: 1.5)),
+                      Text('Host and manage campus trade fair events.', style: GoogleFonts.plusJakartaSans(fontSize: 13, color: AppColors.textSecondary, height: 1.5)),
                       const SizedBox(height: 32),
 
                       CFTextField(
